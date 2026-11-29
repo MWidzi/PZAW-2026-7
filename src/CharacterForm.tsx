@@ -1,16 +1,13 @@
 import { useState, type ChangeEvent, type CSSProperties } from "react"
+import type { CharacterInterface } from "./CharacterInterface.tsx"
 
-interface FormData {
-    name: string,
-    race: string,
-    class: string,
-    level: number,
-    description: string,
-    isPublic: boolean,
+interface CharacterFormProps {
+    pushCharacter: (character: CharacterInterface) => void
 }
 
-function CharacterForm() {
-    const [formData, setFormData] = useState({
+function CharacterForm(props: CharacterFormProps) {
+    const { pushCharacter } = props;
+    const [formData, setFormData] = useState<CharacterInterface>({
         name: "",
         race: "",
         class: "",
@@ -18,7 +15,7 @@ function CharacterForm() {
         description: "",
         isPublic: true,
     });
-    const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+    const [errors, setErrors] = useState<Partial<Record<keyof CharacterInterface, string>>>({});
     const errorStyle: CSSProperties = { textDecoration: "underline wavy red 1px" };
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
@@ -30,8 +27,8 @@ function CharacterForm() {
         }))
     }
 
-    function validateForm(formData: FormData) {
-        const errors: Partial<Record<keyof FormData, string>> = {};
+    function validateForm(formData: CharacterInterface) {
+        const errors: Partial<Record<keyof CharacterInterface, string>> = {};
 
         if (formData.name === undefined || formData.name.trim().length < 3 || formData.name.trim().length > 20) {
             errors.name = "Imie musi być podane i mieć od 3 do 20 znaków!!";
@@ -45,7 +42,7 @@ function CharacterForm() {
             errors.class = "Klasa musi być podana!!";
         }
 
-        const level = formData.level;
+        const level = Number(formData.level);
         if (!Number.isInteger(level) || level < 1 || level > 100) {
             errors.level = "Poziom musi być liczbą całkowitą i mieścić się w zakresie 1–100";
         }
@@ -57,107 +54,141 @@ function CharacterForm() {
         return errors;
     }
 
+    function resetFields() {
+        setFormData({
+            name: "",
+            race: "",
+            class: "",
+            level: 1,
+            description: "",
+            isPublic: true,
+        });
+    }
+
     return (
         <>
-            <form onSubmit={(event) => {
+            <form className="mb-4" onSubmit={(event) => {
                 event.preventDefault();
                 const validationErrors = validateForm(formData);
                 if (Object.keys(validationErrors).length < 1) {
-
+                    pushCharacter(formData);
+                    resetFields();
                 }
                 setErrors(validationErrors);
             }}>
-                <label htmlFor="name" style={errors.name ? errorStyle : undefined}>Imię: </label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                /><br />
-                {errors.name && (
-                    <p className="error">
-                        {errors.name}
-                    </p>
-                )}
+                <div className="mb-3 text-start">
+                    <label htmlFor="name" className="form-label" style={errors.name ? errorStyle : undefined}>Imię: </label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                    />
+                    {errors.name && (
+                        <p className="text-danger mt-1">
+                            {errors.name}
+                        </p>
+                    )}
+                </div>
 
-                <label htmlFor="race" style={errors.race ? errorStyle : undefined}>Rasa: </label>
-                <select
-                    id="race"
-                    name="race"
-                    value={formData.race}
-                    onChange={handleChange}>
-                    <option value="" selected>Wybierz opcję</option>
-                    <option value="Człowiek">Człowiek</option>
-                    <option value="Elf">Elf</option>
-                    <option value="Krasnolud">Krasnolud</option>
-                    <option value="Ork">Ork</option>
-                </select><br />
-                {errors.race && (
-                    <p className="error">
-                        {errors.race}
-                    </p>
-                )}
+                <div className="mb-3 text-start">
+                    <label htmlFor="race" className="form-label" style={errors.race ? errorStyle : undefined}>Rasa: </label>
+                    <select
+                        className="form-select"
+                        id="race"
+                        name="race"
+                        value={formData.race}
+                        onChange={handleChange}>
+                        <option value="">Wybierz opcję</option>
+                        <option value="Człowiek">Człowiek</option>
+                        <option value="Elf">Elf</option>
+                        <option value="Krasnolud">Krasnolud</option>
+                        <option value="Ork">Ork</option>
+                    </select>
+                    {errors.race && (
+                        <p className="text-danger mt-1">
+                            {errors.race}
+                        </p>
+                    )}
+                </div>
 
-                <label htmlFor="class" style={errors.class ? errorStyle : undefined}>Klasa: </label>
-                <select
-                    id="class"
-                    name="class"
-                    value={formData.class}
-                    onChange={handleChange}>
-                    <option value="" selected>Wybierz opcję</option>
-                    <option value="Wojownik">Wojownik</option>
-                    <option value="Mag">Mag</option>
-                    <option value="Łucznik">Łucznik</option>
-                </select><br />
-                {errors.class && (
-                    <p className="error">
-                        {errors.class}
-                    </p>
-                )}
+                <div className="mb-3 text-start">
+                    <label htmlFor="class" className="form-label" style={errors.class ? errorStyle : undefined}>Klasa: </label>
+                    <select
+                        className="form-select"
+                        id="class"
+                        name="class"
+                        value={formData.class}
+                        onChange={handleChange}>
+                        <option value="">Wybierz opcję</option>
+                        <option value="Wojownik">Wojownik</option>
+                        <option value="Mag">Mag</option>
+                        <option value="Łucznik">Łucznik</option>
+                    </select>
+                    {errors.class && (
+                        <p className="text-danger mt-1">
+                            {errors.class}
+                        </p>
+                    )}
+                </div>
 
-                <label htmlFor="level" style={errors.level ? errorStyle : undefined}>Poziom: </label>
-                <input
-                    type="number"
-                    id="level"
-                    name="level"
-                    value={formData.level}
-                    onChange={handleChange}
-                /><br />
-                {errors.level && (
-                    <p className="error">
-                        {errors.level}
-                    </p>
-                )}
+                <div className="mb-3 text-start">
+                    <label htmlFor="level" className="form-label" style={errors.level ? errorStyle : undefined}>Poziom: </label>
+                    <input
+                        type="number"
+                        className="form-control"
+                        id="level"
+                        name="level"
+                        value={formData.level}
+                        onChange={handleChange}
+                    />
+                    {errors.level && (
+                        <p className="text-danger mt-1">
+                            {errors.level}
+                        </p>
+                    )}
+                </div>
 
-                <label htmlFor="description" style={errors.description ? errorStyle : undefined}>Opis: </label>
-                <textarea
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                ></textarea><br />
-                {errors.description && (
-                    <p className="error">
-                        {errors.description}
-                    </p>
-                )}
+                <div className="mb-3 text-start">
+                    <label htmlFor="description" className="form-label" style={errors.description ? errorStyle : undefined}>Opis: </label>
+                    <textarea
+                        className="form-control"
+                        id="description"
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                    ></textarea>
+                    {errors.description && (
+                        <p className="text-danger mt-1">
+                            {errors.description}
+                        </p>
+                    )}
+                </div>
 
-                <label htmlFor="publicCharacter" style={errors.isPublic ? errorStyle : undefined}>Postać publiczna: </label>
-                <input
-                    type="checkbox"
-                    id="publicCharacter"
-                    name="publicCharacter"
-                    checked={formData.isPublic}
-                    onChange={(event) => {
-                        setFormData(prev => ({
-                            ...prev,
-                            isPublic: event.target.checked
-                        }))
-                    }}
-                /><br />
+                <div className="form-check mb-3 text-start">
+                    <input
+                        type="checkbox"
+                        className="form-check-input"
+                        id="publicCharacter"
+                        name="publicCharacter"
+                        checked={formData.isPublic}
+                        onChange={(event) => {
+                            setFormData(prev => ({
+                                ...prev,
+                                isPublic: event.target.checked
+                            }))
+                        }}
+                    />
+                    <label htmlFor="publicCharacter" className="form-check-label" style={errors.isPublic ? errorStyle : undefined}>
+                        Postać publiczna
+                    </label>
+                </div>
 
-                <button>Utwórz postać</button>
+                <button type="submit" className="btn btn-primary">
+                    Utwórz postać
+                </button>
             </form>
         </>
     )
