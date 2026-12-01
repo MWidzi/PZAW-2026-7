@@ -152,7 +152,7 @@ function CharacterForm(props: CharacterFormProps) {
                 </div>
 
                 <div className="mb-3 text-start">
-                    <label htmlFor="description" className="form-label" style={errors.description ? errorStyle : undefined}>Opis: </label>
+                    <label htmlFor="description" className="form-label" style={errors.description ? errorStyle : undefined}>Opis ({formData.description.length}/200): </label>
                     <textarea
                         className="form-control"
                         id="description"
@@ -186,6 +186,9 @@ function CharacterForm(props: CharacterFormProps) {
                     </label>
                 </div>
 
+                <button type="button" className="btn btn-danger" onClick={() => resetFields()}>
+                    Wyczyść formularz
+                </button>
                 <button type="submit" className="btn btn-primary">
                     Utwórz postać
                 </button>
