@@ -11,7 +11,13 @@ function RegistrationForm() {
         name: "",
         email: "",
         phone: "",
-        ticketType: "",
+        ticketType: "standard",
+    });
+    const [errors, setErrors] = useState({
+        name: false,
+        email: false,
+        phone: false,
+        ticketType: false,
     });
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -21,6 +27,52 @@ function RegistrationForm() {
             ...prev,
             [name]: value
         }))
+    }
+
+    function resetForm() {
+        setFormData({
+            name: "",
+            email: "",
+            phone: "",
+            ticketType: "standard",
+        })
+    }
+
+    function addErr(key: string) {
+        console.log("wykonuje sie");
+        setErrors(prev => ({
+            ...prev,
+            [key]: true
+        }))
+    }
+
+    function validateEmail() {
+        const email = formData.email;
+
+        if (!email.includes("@")) {
+            addErr("email");
+            return;
+        }
+
+        if (!email.includes(".")) {
+            addErr("email");
+            return;
+        }
+
+        const name = email.split("@")
+        const domain = name[1].split(".")
+
+        if (name[0].length < 2 || domain[0].length < 2 || domain[1].length < 2) {
+            addErr("email");
+        }
+    }
+
+    function validatePhone() {
+
+    }
+
+    function validateRest() {
+
     }
 
     return (
@@ -33,6 +85,12 @@ function RegistrationForm() {
 
                     <form onSubmit={(event) => {
                         event.preventDefault();
+                        validateEmail();
+                        console.log(errors.email)
+                        if (errors.email || errors.name || errors.ticketType || errors.ticketType) {
+                        } else {
+                            resetForm();
+                        }
                     }}>
 
                         <div className="mb-3">
@@ -58,15 +116,17 @@ function RegistrationForm() {
                             </label>
                             <input
                                 id="email"
-                                type="email"
-                                className="form-control is-invalid"
+                                name="email"
+                                type="text"
+                                className={errors.email ? "form-control is-invalid" : "form-control"}
                                 placeholder="jan.kowalski@gmail.com"
                                 value={formData.email}
                                 onChange={handleChange}
                             />
-                            <div className="invalid-feedback">
-                                Podaj poprawny email
-                            </div>
+                            {errors.email ?
+                                < div className="invalid-feedback">
+                                    Podaj poprawny email
+                                </div> : null}
                         </div>
                         <div className="mb-3">
                             <label className="form-label" htmlFor="phone">
@@ -74,6 +134,7 @@ function RegistrationForm() {
                             </label>
                             <input
                                 id="phone"
+                                name="phone"
                                 type="text"
                                 className="form-control is-invalid"
                                 value={formData.phone}
@@ -89,6 +150,7 @@ function RegistrationForm() {
                             </label>
                             <select
                                 id="ticket"
+                                name="ticketType"
                                 className="form-control is-invalid"
                                 value={formData.ticketType}
                                 onChange={handleChange}
@@ -110,7 +172,7 @@ function RegistrationForm() {
 
                     </form>
                 </section>
-            </div>
+            </div >
 
 
         </>
